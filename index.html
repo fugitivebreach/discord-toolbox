@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Liquid Glass Discord tools: permission calculator, snowflake decoder, and timestamp generator.">
+  <title>Discord Toolbox — archiveAntt</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>:root{--accent:#72d7ff;--accent-2:#8f7bff;--accent-3:#6ef0c8}</style>
+</head>
+<body>
+  <span class="orb orb-a"></span><span class="orb orb-b"></span>
+  <main class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="https://archiveant.org" target="_blank" rel="noreferrer">
+        <span class="brand-mark">A/</span>
+        <span>archiveAntt<small>public tools</small></span>
+      </a>
+      <a class="glass-button" href="https://github.com/fugitivebreach/discord-toolbox" target="_blank" rel="noreferrer">Source</a>
+    </header>
+
+    <section class="hero">
+      <div>
+        <p class="eyebrow">Liquid Glass utility 01</p>
+        <h1>Discord toolbox.</h1>
+        <p class="hero-copy">Browser-native utilities for bot builders and community operators: calculate invite permissions, decode snowflakes, and generate Discord timestamps without sending anything to a server.</p>
+      </div>
+      <div class="hero-badge glass"><strong>3</strong><span>offline-capable tools</span></div>
+    </section>
+
+    <div class="grid">
+      <section class="glass-card span-7">
+        <div class="card-title">
+          <div><h2>Permission calculator</h2><p>Build a bot invite with exact permission bits instead of guessing.</p></div>
+          <span class="step-pill">oauth2</span>
+        </div>
+        <div class="field-grid">
+          <div class="field">
+            <label for="clientId">Application client ID</label>
+            <input class="glass-input" id="clientId" inputmode="numeric" placeholder="123456789012345678">
+          </div>
+          <div class="field">
+            <label for="guildId">Guild ID <span class="hint">optional</span></label>
+            <input class="glass-input" id="guildId" inputmode="numeric" placeholder="preselect a server">
+          </div>
+          <div class="field full">
+            <label for="decodePermissions">Decode existing permission integer</label>
+            <div class="button-row">
+              <input class="glass-input" id="decodePermissions" inputmode="numeric" placeholder="e.g. 274877975622" style="flex:1;min-width:220px">
+              <button class="glass-button" id="decodeButton" type="button">Decode</button>
+            </div>
+          </div>
+        </div>
+        <div class="button-row" style="margin:16px 0">
+          <button class="glass-button" data-preset="utility" type="button">Utility bot</button>
+          <button class="glass-button" data-preset="moderation" type="button">Moderation bot</button>
+          <button class="glass-button" data-preset="readonly" type="button">Read only</button>
+          <button class="glass-button danger" id="clearPermissions" type="button">Clear</button>
+        </div>
+        <div class="permission-grid" id="permissionGrid"></div>
+        <div class="metric-row">
+          <div class="metric"><span>Permission integer</span><strong id="permissionInteger">0</strong></div>
+          <div class="metric"><span>Selected</span><strong id="permissionCount">0 flags</strong></div>
+          <div class="metric"><span>Bits</span><strong id="permissionBits">0n</strong></div>
+        </div>
+        <div class="field full" style="margin-top:16px">
+          <label for="inviteUrl">Generated invite</label>
+          <pre class="output compact" id="inviteUrl" data-placeholder="Add an application client ID to generate a bot invite."></pre>
+        </div>
+        <div class="button-row">
+          <button class="glass-button primary" data-copy="inviteUrl" type="button">Copy invite</button>
+          <button class="glass-button" data-copy="permissionInteger" type="button">Copy integer</button>
+        </div>
+      </section>
+
+      <section class="glass-card span-5">
+        <div class="card-title">
+          <div><h2>Snowflake decoder</h2><p>Extract creation time and internal parts from any Discord ID.</p></div>
+          <span class="step-pill">id</span>
+        </div>
+        <div class="field">
+          <label for="snowflakeInput">Discord snowflake</label>
+          <input class="glass-input" id="snowflakeInput" inputmode="numeric" placeholder="user, channel, role, guild, or message ID">
+        </div>
+        <div class="metric-row" style="grid-template-columns:1fr">
+          <div class="metric"><span>Created UTC</span><strong id="snowUtc">—</strong></div>
+          <div class="metric"><span>Local time</span><strong id="snowLocal">—</strong></div>
+          <div class="metric"><span>Relative</span><strong id="snowRelative">—</strong></div>
+        </div>
+        <pre class="output compact" id="snowflakeParts" data-placeholder="Paste a snowflake to inspect worker, process, and increment values."></pre>
+      </section>
+
+      <section class="glass-card span-6">
+        <div class="card-title">
+          <div><h2>Timestamp generator</h2><p>Create Discord’s dynamic time markup for announcements, deadlines, and logs.</p></div>
+          <span class="step-pill">&lt;t&gt;</span>
+        </div>
+        <div class="field-grid">
+          <div class="field">
+            <label for="timestampInput">Date and time</label>
+            <input class="glass-input" id="timestampInput" type="datetime-local">
+          </div>
+          <div class="field">
+            <label for="timestampNow">Quick actions</label>
+            <button class="glass-button" id="timestampNow" type="button">Use current time</button>
+          </div>
+        </div>
+        <div id="timestampList" class="chip-grid" style="margin-top:16px"></div>
+      </section>
+
+      <section class="glass-card span-6">
+        <div class="card-title">
+          <div><h2>Implementation notes</h2><p>Small operational details that matter when shipping bot tooling.</p></div>
+          <span class="step-pill">notes</span>
+        </div>
+        <div class="notice">Permission integers are calculated with BigInt in your browser, so newer high-bit flags are not rounded or lost.</div>
+        <div class="notice" style="margin-top:12px">Discord invites should request the smallest useful permission set. Administrator is convenient for testing, but it is rarely the right production default.</div>
+        <div class="notice success" style="margin-top:12px">No IDs, tokens, client secrets, webhook URLs, or generated payloads leave this page.</div>
+      </section>
+    </div>
+
+    <footer class="footer">
+      <span>Built by archiveAntt. Static, browser-side, and usable offline once loaded.</span>
+      <span><a href="https://archiveant.org">portfolio</a> · <a href="https://github.com/fugitivebreach">github</a></span>
+    </footer>
+  </main>
+  <div class="toast glass" id="toast">Copied.</div>
+  <script src="app.js"></script>
+</body>
+</html>
